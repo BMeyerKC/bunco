@@ -2,7 +2,11 @@
 import Layout from '../layouts/Layout.astro';
 import '../styles/game.css';
 ---
-<Layout title="Quick Scorer — Bunco">
+<Layout title="Quick Bunco Scorer — Free Score Sheet for Your Table">
+  <Fragment slot="head">
+    <meta name="description" content="A free tap-to-score Bunco score sheet for one table. No sign-up: tap your side to add a point, +5 for a baby Bunco." />
+    <link rel="canonical" href="https://bunco.io/scorer.html" />
+  </Fragment>
   <div id="app" class="scoreboard quick-board">
     <div class="score-halves">
       <div class="score-half" id="us-half">
