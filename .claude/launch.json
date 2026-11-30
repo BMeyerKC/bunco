@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 4321
+    },
+    {
+      "name": "bunco-seating-diagram",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "../bunco-head-table", "run", "dev", "--", "--port", "4401"],
+      "port": 4401
     }
   ]
 }
