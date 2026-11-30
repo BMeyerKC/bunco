@@ -286,6 +286,11 @@ for (const seed of parseSeeds(process.env.SIM_SEEDS)) {
           delete tables[t];
         }
       }
+      // game_ended is written just after the round flips to 7: give it a moment to land
+      if (game.meta?.currentRound === 7) {
+        await expect.poll(async () => JSON.stringify(await read(request, `games/${code}/events`)).includes('game_ended'), { timeout: 5_000 })
+          .toBe(true).catch(() => {});
+      }
       const events = Object.values((await read(request, `games/${code}/events`)) || {});
       const violations = [...runtime, ...checkGame(game, events, expected)];
 

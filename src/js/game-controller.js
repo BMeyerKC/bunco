@@ -2,7 +2,7 @@
 import { createGame, addPlayer, claimGhostSeat, watchGame, getGame, saveRoundAssignments, startRound,
          recordBunco, undoBunco, callGame, submitTableScore, submitLiveTableScore,
          syncMyTaps, watchTableScore, watchAllTableScores, initializeRoundTables,
-         EVENT, logEvent, logGameOrigin } from './firebase.js';
+         EVENT, logEvent, logGameOrigin, roundWriteSettled } from './firebase.js';
 import { captureOrigin } from './geo.js';
 import { generateGameCode, assignRandomSeats,
          calculateNextRoundSeating, roundWinners, deriveStandings, buildTableLayout, seatMoves } from './game-logic.js';
@@ -312,7 +312,7 @@ export function onGameUpdate(data) {
 
   // Game complete
   if (data.meta.currentRound === 7) {
-    window.location.href = `standings.html?code=${gameCode}&final=true`;
+    roundWriteSettled().then(() => { window.location.href = `standings.html?code=${gameCode}&final=true`; });
     return;
   }
 
@@ -399,7 +399,6 @@ async function handleStartRound() {
     logEvent(gameCode, EVENT.SCORE_SUBMITTED, { round: 1, tableId, usScore: 0, themScore: 0, ghost: true, auto: true }).catch(() => {});
   }
   await startRound(gameCode, 0, 1);
-  logEvent(gameCode, EVENT.ROUND_STARTED, { round: 1 }).catch(() => {});
 }
 
 // ─── Scoring view ─────────────────────────────────────────────
@@ -424,7 +423,7 @@ function navigateToScoring(data) {
 
   // Host-only device (not also a player) — send to standings dashboard instead
   if (!myPlayerId && storedHostCode === gameCode) {
-    window.location.href = `standings.html?code=${gameCode}`;
+    roundWriteSettled().then(() => { window.location.href = `standings.html?code=${gameCode}`; });
     return;
   }
 
@@ -845,7 +844,7 @@ function showBetweenRoundsView(data) {
 
   // Host-only (spectator) devices are already redirected to standings by navigateToScoring
   if (!myPlayerId && amHost) {
-    window.location.href = `standings.html?code=${gameCode}`;
+    roundWriteSettled().then(() => { window.location.href = `standings.html?code=${gameCode}`; });
     return;
   }
 
@@ -970,7 +969,6 @@ document.getElementById('br-start-next-btn')?.addEventListener('click', async (e
   if (round >= 6) {
     try {
       await startRound(gameCode, round, 7);
-      logEvent(gameCode, EVENT.GAME_ENDED).catch(() => {});
     } catch {
       showToast('Error finishing game — please try again.', 'warning');
       btn.disabled = false;
@@ -981,7 +979,6 @@ document.getElementById('br-start-next-btn')?.addEventListener('click', async (e
   btn.textContent = 'Starting…';
   try {
     await startRound(gameCode, round, round + 1);
-    logEvent(gameCode, EVENT.ROUND_STARTED, { round: round + 1 }).catch(() => {});
   } catch {
     showToast('Error starting round — please try again.', 'warning');
     btn.disabled = false;
