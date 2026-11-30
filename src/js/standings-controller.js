@@ -208,8 +208,7 @@ if (!code) {
       const roundResults = roundWinners(tables, assignments, buncos, numTables);
 
       if (roundNumber >= 6) {
-        const ended = await startRound(code, roundNumber, 7);
-        if (ended) logEvent(code, EVENT.GAME_ENDED).catch(() => {});
+        await startRound(code, roundNumber, 7);
         return;
       }
 
@@ -217,8 +216,7 @@ if (!code) {
       const nextAssignments = calculateNextRoundSeating(assignments, roundResults, numTables);
       await saveRoundAssignments(code, roundNumber + 1, nextAssignments);
       logEvent(code, EVENT.SEATS_ASSIGNED, { round: roundNumber + 1 }).catch(() => {});
-      const advanced = await startRound(code, roundNumber, roundNumber + 1);
-      if (advanced) logEvent(code, EVENT.ROUND_STARTED, { round: roundNumber + 1 }).catch(() => {});
+      await startRound(code, roundNumber, roundNumber + 1);
     } finally {
       isAdvancing = false;
     }

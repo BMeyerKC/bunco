@@ -234,15 +234,32 @@ export async function callGame(code, tableId) {
   await update(ref(db, `games/${code}/meta`), updateData);
 }
 
-export async function startRound(code, fromRound, toRound) {
+let roundWrite = Promise.resolve();
+// Pages that navigate on a round change wait on this, so leaving
+// can't cut off the round's event write (#34)
+export const roundWriteSettled = () => roundWrite.catch(() => {});
+
+export function startRound(code, fromRound, toRound) {
+  return (roundWrite = advanceRound(code, fromRound, toRound));
+}
+
+async function advanceRound(code, fromRound, toRound) {
   const r = ref(db, `games/${code}/meta/currentRound`);
   logSend(`games/${code}/meta/currentRound`, `transaction ${fromRound} → ${toRound}`);
+  // applyLocally false: local listeners hear the new round only after the
+  // server agrees, by which time roundWrite above is already set
   const result = await runTransaction(r, (current) => {
     if (current !== fromRound) return; // already advanced — abort
     return toRound;
-  });
+  }, { applyLocally: false });
   if (result.committed) {
-    await update(ref(db, `games/${code}/meta`), { gameCalledBy: null });
+    // Only the device that won the advance logs it, in the same write
+    const event = toRound === 7 ? { type: EVENT.GAME_ENDED } : { type: EVENT.ROUND_STARTED, round: toRound };
+    const eventKey = push(ref(db, `games/${code}/events`)).key;
+    await update(ref(db, `games/${code}`), {
+      'meta/gameCalledBy': null,
+      [`events/${eventKey}`]: { ...event, ts: Date.now() },
+    });
   }
   return result.committed;
 }
