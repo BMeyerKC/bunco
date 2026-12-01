@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /playwright-report/
+
+Sitemap: https://bunco.io/sitemap.xml

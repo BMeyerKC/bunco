@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import '../styles/tools.css';
 ---
 <Layout title="Bunco Debug" showFeedback={false}>
+  <meta slot="head" name="robots" content="noindex" />
   <div class="tool-page">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
       <h1 style="margin:0;">Event log</h1>
